@@ -270,11 +270,9 @@ document.addEventListener('DOMContentLoaded', () => {
   if (boingTestBtn) {
     boingTestBtn.addEventListener('click', (e) => {
       e.preventDefault();
-      if (window.mario3D) {
-        window.mario3D.targetRotation.x = (Math.random() - 0.5) * 0.8;
-        window.mario3D.targetRotation.y = (Math.random() - 0.5) * 1.2;
-      }
-      if (window.soundEngine) {
+      if (window.mario3D && typeof window.mario3D.boingExpression === 'function') {
+        window.mario3D.boingExpression();
+      } else if (window.soundEngine) {
         window.soundEngine.playBoing(1.8);
       }
     });
@@ -294,14 +292,21 @@ document.addEventListener('DOMContentLoaded', () => {
         window.soundEngine.playJump();
         window.soundEngine.speakMario("Yahoo! It's-a me, Akash!");
       }
+      if (window.mario3D && window.mario3D.headMeshGroup) {
+        window.mario3D.headMeshGroup.scale.set(0.9, 1.18, 0.9);
+        window.mario3D.marioCurrentPos.y += 0.65;
+      }
       triggerConfetti();
     });
   }
 
   if (btnB) {
     btnB.addEventListener('click', () => {
-      if (window.soundEngine) window.soundEngine.playBoing(1.5);
-      if (window.mario3D) window.mario3D.resetFace();
+      if (window.mario3D && typeof window.mario3D.boingExpression === 'function') {
+        window.mario3D.boingExpression();
+      } else if (window.soundEngine) {
+        window.soundEngine.playBoing(1.5);
+      }
     });
   }
 
@@ -309,10 +314,102 @@ document.addEventListener('DOMContentLoaded', () => {
     btnZ.addEventListener('click', () => {
       if (window.soundEngine) window.soundEngine.playCoin();
       if (window.mario3D) {
-        window.mario3D.targetCamPos.z = window.mario3D.targetCamPos.z === 9 ? 5.5 : 9;
+        const defaultZ = window.mario3D.isMobile ? 10.5 : 9;
+        window.mario3D.targetCamPos.z = window.mario3D.targetCamPos.z < 7 ? defaultZ : 5.5;
       }
     });
   }
+
+  // Click / Touch support for D-Pad buttons
+  const padBtns = document.querySelectorAll('.pad-btn[data-key]');
+  padBtns.forEach((btn) => {
+    const key = btn.getAttribute('data-key');
+    const triggerPad = () => {
+      btn.classList.add('pressed');
+      if (window.soundEngine) window.soundEngine.playCoin();
+      if (window.mario3D) {
+        if (key === 'ArrowUp') window.mario3D.targetRotation.x = -0.45;
+        if (key === 'ArrowDown') window.mario3D.targetRotation.x = 0.45;
+        if (key === 'ArrowLeft') window.mario3D.targetRotation.y = -0.65;
+        if (key === 'ArrowRight') window.mario3D.targetRotation.y = 0.65;
+      }
+      if (joystickKnob) {
+        if (key === 'ArrowUp') joystickKnob.style.transform = 'translateY(-12px)';
+        if (key === 'ArrowDown') joystickKnob.style.transform = 'translateY(12px)';
+        if (key === 'ArrowLeft') joystickKnob.style.transform = 'translateX(-12px)';
+        if (key === 'ArrowRight') joystickKnob.style.transform = 'translateX(12px)';
+      }
+    };
+    const releasePad = () => {
+      btn.classList.remove('pressed');
+      if (joystickKnob) joystickKnob.style.transform = 'translate(0, 0)';
+    };
+    btn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      triggerPad();
+    });
+    btn.addEventListener('pointerup', releasePad);
+    btn.addEventListener('pointerleave', releasePad);
+    btn.addEventListener('pointercancel', releasePad);
+  });
+
+  // Interactive Draggable N64 Joystick
+  const joystickRing = document.querySelector('.joystick-ring');
+  if (joystickRing && joystickKnob) {
+    let joyDragging = false;
+    const updateJoy = (clientX, clientY) => {
+      const rect = joystickRing.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const maxR = rect.width * 0.32;
+      let dx = clientX - cx;
+      let dy = clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxR && dist > 0) {
+        dx = (dx / dist) * maxR;
+        dy = (dy / dist) * maxR;
+      }
+      joystickKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+      if (window.mario3D) {
+        window.mario3D.targetRotation.y = (dx / maxR) * 0.75;
+        window.mario3D.targetRotation.x = (dy / maxR) * 0.5;
+      }
+    };
+    joystickRing.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      joyDragging = true;
+      updateJoy(e.clientX, e.clientY);
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (joyDragging) updateJoy(e.clientX, e.clientY);
+    });
+    window.addEventListener('pointerup', () => {
+      if (joyDragging) {
+        joyDragging = false;
+        joystickKnob.style.transform = 'translate(0, 0)';
+      }
+    });
+  }
+
+  // C-Buttons (Shader & Expression triggers)
+  const cButtons = [
+    { id: 'c-up', style: 'classic' },
+    { id: 'c-left', style: 'metal' },
+    { id: 'c-right', style: 'gold' },
+    { id: 'c-down', style: 'cyber' }
+  ];
+  cButtons.forEach(({ id, style }) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('click', () => {
+        if (window.mario3D) window.mario3D.setStyle(style);
+        document.querySelectorAll('.hud-btn').forEach(b => {
+          b.classList.toggle('active', b.getAttribute('data-style') === style);
+        });
+        if (window.soundEngine) window.soundEngine.playCoin();
+      });
+    }
+  });
 
   window.addEventListener('keydown', (e) => {
     const padBtn = document.querySelector(`.pad-btn[data-key="${e.key}"]`);

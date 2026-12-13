@@ -38,6 +38,9 @@
 
 <body>
 
+  <!-- Ambient Cosmic Background Canvas -->
+  <canvas id="space-bg-canvas" aria-hidden="true"></canvas>
+
   <!-- Futuristic Custom Cursor -->
   <div class="custom-cursor" id="custom-cursor"></div>
   <div class="cursor-follower" id="cursor-follower"></div>
@@ -48,13 +51,8 @@
   <!-- Retro N64 Scanline Overlay (Toggleable) -->
   <div class="scanlines" id="scanlines"></div>
 
-  <!-- Floating Controller (View Mode & Audio) -->
+  <!-- Floating Controller (Audio) -->
   <div class="audio-control-bar">
-    <button id="view-mode-btn" class="n64-pill-btn mode-btn" aria-pressed="false"
-      aria-label="Toggle Phone or Desktop View Mode" title="Toggle Phone / Desktop View Mode">
-      <i data-lucide="smartphone" id="view-mode-icon" aria-hidden="true"></i>
-      <span id="view-mode-label">Phone Mode</span>
-    </button>
     <button id="audio-toggle-btn" class="n64-pill-btn sound-btn" title="Toggle Sound Effects">
       <i data-lucide="volume-2" id="sound-icon"></i>
       <span>SFX: <strong id="sound-status">ON</strong></span>
@@ -79,6 +77,7 @@
         <a href="#experience"><i data-lucide="briefcase"></i> Experience</a>
         <a href="#projects"><i data-lucide="folder-git-2"></i> Projects</a>
         <a href="#education"><i data-lucide="graduation-cap"></i> Education</a>
+        <a href="#arcade"><i data-lucide="gamepad-2"></i> Games</a>
         <a href="https://github.com/Akash-raj-INT" target="_blank" rel="noopener">
           <svg class="icon-svg brand-github" viewBox="0 0 24 24" width="18" height="18" fill="none"
             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -149,11 +148,14 @@
           Hi, I'm <span class="gradient-text">Akash Raj</span>
         </h1>
         <h2 class="hero-subtitle">
-          Technical Support Engineer <span class="separator">&</span> Software Developer
+          Full-Stack Developer <span class="separator">|</span> Software Engineer
         </h2>
         <p class="hero-description">
-          Computer Science graduate passionate about building robust web applications, AI/ML solutions, and data
-          analytics pipelines. Welcome to my interactive 3D universe!
+          Computer Science graduate and Full-Stack Developer at Bilawarleaf, passionate about building scalable, secure,
+          and user-centric web applications. Experienced in frontend and backend development, REST API integration,
+          database management, and admin dashboard development, with a strong interest in AI/ML and Data
+          Analytics.<br><br>
+          Welcome to my interactive 3D universe!
         </p>
 
         <!-- Call to Action Buttons -->
@@ -184,14 +186,14 @@
         <div class="hero-stats">
           <div class="stat-card">
             <span class="stat-num">B.Tech</span>
-            <span class="stat-label">Computer Engineering</span>
+            <span class="stat-label">Computer Science & Engineering</span>
           </div>
           <div class="stat-card">
-            <span class="stat-num">5+</span>
-            <span class="stat-label">Core Projects</span>
+            <span class="stat-num">9+</span>
+            <span class="stat-label">Professional & Personal Projects</span>
           </div>
           <div class="stat-card">
-            <span class="stat-num">GAOTek & Internify</span>
+            <span class="stat-num">Bilvaleaf, GAO Tek & Internify</span>
             <span class="stat-label">Industry Experience</span>
           </div>
         </div>
@@ -235,6 +237,173 @@
     </div>
   </section>
 
+  <!-- N64 Mini-Game Arcade Section -->
+  <section id="arcade" class="section star-game-section">
+    <div class="container">
+      <div class="section-title-wrap text-center">
+        <span class="section-tag"><i data-lucide="gamepad-2"></i> INTERACTIVE ARCADE</span>
+        <h2 class="section-title">Play a Mini-Game</h2>
+        <p class="section-subtitle" id="arcade-game-subtitle">Steer the glowing Power Star with
+          <strong>WASD / Arrow Keys</strong> (and <strong>Space</strong> to jump) to collect Golden Coins (+1) &amp;
+          Red Stars (+3) before time runs out!</p>
+      </div>
+
+      <div class="star-game-card">
+        <div class="arcade-selector-bar">
+          <div class="arcade-control-group">
+            <label for="arcade-game-select" class="arcade-select-label">
+              <i data-lucide="joystick"></i> Choose Game:
+            </label>
+            <select id="arcade-game-select" class="arcade-select" aria-label="Select Mini-Game">
+              <option value="star3d">3D Star Collector (Three.js)</option>
+              <option value="runner">Super Akash Runner (Endless Runner)</option>
+              <option value="snake">Neon Snake 64 (Dev Edition)</option>
+            </select>
+          </div>
+
+          <div class="arcade-control-group">
+            <label for="arcade-speed-select" class="arcade-select-label">
+              <i data-lucide="gauge"></i> Speed:
+            </label>
+            <select id="arcade-speed-select" class="arcade-select" aria-label="Select Game Speed">
+              <option value="slow">Slow</option>
+              <option value="medium" selected>Medium</option>
+              <option value="fast">Fast</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Game 1: 3D Star Collector -->
+        <div id="game-panel-star3d" class="arcade-game-panel">
+          <div class="star-game-hud">
+            <div class="hud-stat">
+              <span class="hud-stat-label">SCORE</span>
+              <span class="hud-stat-value" id="game-score">0</span>
+            </div>
+            <div class="hud-stat timer-stat">
+              <span class="hud-stat-label">TIME LEFT</span>
+              <span class="hud-stat-value" id="game-timer">30s</span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-stat-label">BEST</span>
+              <span class="hud-stat-value" id="game-best">0</span>
+            </div>
+          </div>
+
+          <div class="star-game-canvas-wrap" id="star-game-canvas-wrap">
+            <canvas id="star-game-canvas"></canvas>
+
+            <div class="star-game-overlay" id="game-overlay">
+              <div class="overlay-box">
+                <span class="n64-badge">STAR 64</span>
+                <h3 id="game-overlay-title">Ready to Collect Stars?</h3>
+                <p id="game-overlay-desc">Use WASD or Arrow Keys to move, Space to jump. You have 30 seconds!</p>
+                <button id="game-start-btn" class="btn btn-primary">
+                  <i data-lucide="play"></i> Start Game
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="star-game-touch-controls">
+            <div class="game-dpad">
+              <button type="button" class="game-pad-btn" data-dir="up" aria-label="Move Up">▲</button>
+              <div class="game-dpad-mid">
+                <button type="button" class="game-pad-btn" data-dir="left" aria-label="Move Left">◀</button>
+                <button type="button" class="game-pad-btn" data-dir="down" aria-label="Move Down">▼</button>
+                <button type="button" class="game-pad-btn" data-dir="right" aria-label="Move Right">▶</button>
+              </div>
+            </div>
+            <button type="button" class="game-pad-btn game-jump-btn" data-dir="jump" aria-label="Jump">JUMP</button>
+          </div>
+        </div>
+
+        <!-- Game 2: Super Akash Runner -->
+        <div id="game-panel-runner" class="arcade-game-panel hidden">
+          <div class="star-game-hud">
+            <div class="hud-stat">
+              <span class="hud-stat-label">SCORE</span>
+              <span class="hud-stat-value" id="runner-score">0</span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-stat-label">COINS</span>
+              <span class="hud-stat-value" id="runner-coins">0</span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-stat-label">BEST</span>
+              <span class="hud-stat-value" id="runner-best">0</span>
+            </div>
+          </div>
+
+          <div class="star-game-canvas-wrap runner-canvas-wrap" id="runner-canvas-wrap">
+            <canvas id="runner-canvas"></canvas>
+
+            <div class="star-game-overlay" id="runner-overlay">
+              <div class="overlay-box">
+                <span class="n64-badge">RUNNER 64</span>
+                <h3 id="runner-overlay-title">Ready to Run?</h3>
+                <p id="runner-overlay-desc">Jump with Space / ↑ or tap anywhere. Grab Power Stars for 4s invincibility!</p>
+                <button id="runner-start-btn" class="btn btn-primary">
+                  <i data-lucide="play"></i> Start Run
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="runner-footer-bar">
+            <span class="runner-tip">Tip: Double-jump is enabled!</span>
+            <button type="button" id="runner-jump-btn" class="game-pad-btn game-jump-btn" aria-label="Jump">JUMP</button>
+          </div>
+        </div>
+
+        <!-- Game 3: Neon Snake 64 -->
+        <div id="game-panel-snake" class="arcade-game-panel hidden">
+          <div class="star-game-hud">
+            <div class="hud-stat">
+              <span class="hud-stat-label">SCORE</span>
+              <span class="hud-stat-value" id="snake-score">0</span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-stat-label">LENGTH</span>
+              <span class="hud-stat-value" id="snake-length">3</span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-stat-label">BEST</span>
+              <span class="hud-stat-value" id="snake-best">0</span>
+            </div>
+          </div>
+
+          <div class="star-game-canvas-wrap" id="snake-canvas-wrap">
+            <canvas id="snake-canvas"></canvas>
+
+            <div class="star-game-overlay" id="snake-overlay">
+              <div class="overlay-box">
+                <span class="n64-badge">SNAKE 64</span>
+                <h3 id="snake-overlay-title">Ready for Neon Snake?</h3>
+                <p id="snake-overlay-desc">Use WASD / Arrow Keys or swipe to collect Golden Coins (+10) &amp; Coffee Cups (+25)!</p>
+                <button id="snake-start-btn" class="btn btn-primary">
+                  <i data-lucide="play"></i> Start Snake
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="star-game-touch-controls">
+            <div class="game-dpad">
+              <button type="button" class="game-pad-btn snake-pad-btn" data-snake-dir="up" aria-label="Move Up">▲</button>
+              <div class="game-dpad-mid">
+                <button type="button" class="game-pad-btn snake-pad-btn" data-snake-dir="left" aria-label="Move Left">◀</button>
+                <button type="button" class="game-pad-btn snake-pad-btn" data-snake-dir="down" aria-label="Move Down">▼</button>
+                <button type="button" class="game-pad-btn snake-pad-btn" data-snake-dir="right" aria-label="Move Right">▶</button>
+              </div>
+            </div>
+            <span class="runner-tip">Coins +10 • Coffee +25</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- About Section -->
   <section id="about" class="section">
     <div class="container">
@@ -246,37 +415,48 @@
       <div class="about-grid">
         <div class="about-card main-card">
           <div class="card-badge"><i data-lucide="award"></i> Overview</div>
-          <h3>Driven Tech Support Engineer & Software Craftsman</h3>
+          <h3>Passionate Full-Stack Developer & Software Engineer</h3>
           <p>
-            I am a Computer Science and Engineering graduate from <strong>Lovely Professional University</strong> with a
-            strong foundation in software development, data science, artificial intelligence, and machine learning.
+            I am a Computer Science and Engineering graduate from <strong>Lovely Professional University</strong>,
+            currently working as a <strong>Full-Stack Developer at Bilvaeaf</strong>, with a strong foundation in
+            software engineering, web development, artificial intelligence, and data analytics.
           </p>
           <p>
-            Through my roles at <strong>GAO Tek Inc.</strong> and <strong>Internify</strong>, I have gained valuable
-            practical experience in web development, backend engineering, automated/manual software testing, debugging,
-            and data processing. I love solving technical challenges and translating complex logic into intuitive user
-            experiences.
+            Through my professional experience at <strong>Bilvaeaf, GAO Tek Inc., and Internify</strong>, I have gained
+            hands-on expertise in building scalable web applications, backend systems, REST APIs, database management,
+            admin dashboards, and software testing.
+          </p>
+          <p>
+            I have contributed to multiple real-world projects, including <strong>Dial Garage, Template Frame, Kohinoor,
+              and Dhankhar Dragons</strong>, transforming complex business requirements into secure, responsive, and
+            user-friendly digital solutions.
           </p>
 
           <div class="about-highlights">
             <div class="highlight-item">
               <i data-lucide="check-circle-2"></i>
-              <span><strong>Problem Solver:</strong> Strong grasp of Data Structures, Algorithms & SQL database
-                design.</span>
+              <span><strong>Problem Solver:</strong> Strong foundation in Data Structures, Algorithms, SQL database
+                design, and system architecture.</span>
             </div>
             <div class="highlight-item">
               <i data-lucide="check-circle-2"></i>
-              <span><strong>Full Stack Capable:</strong> Hands-on with React.js, JavaScript, Python, Django &
-                Flask.</span>
+              <span><strong>Full-Stack Developer:</strong> Hands-on experience with Next.js, React.js, TypeScript,
+                JavaScript, Tailwind CSS, Python, Django, and Flask.</span>
             </div>
             <div class="highlight-item">
               <i data-lucide="check-circle-2"></i>
-              <span><strong>Data & AI Enthusiast:</strong> Skilled in Power BI, Tableau, Excel, and ML models.</span>
+              <span><strong>Backend & Database Engineering:</strong> Experienced in REST APIs, MySQL, Sequelize ORM,
+                Redis caching, authentication, and third-party API integrations.</span>
             </div>
             <div class="highlight-item">
               <i data-lucide="check-circle-2"></i>
-              <span><strong>QA & Reliability:</strong> Experience in functional, regression, and automated test suite
-                execution.</span>
+              <span><strong>Data & AI Enthusiast:</strong> Skilled in Power BI, Tableau, Excel, Python, Machine
+                Learning, and data analytics.</span>
+            </div>
+            <div class="highlight-item">
+              <i data-lucide="check-circle-2"></i>
+              <span><strong>QA & Reliability:</strong> Experience in manual and automated testing, functional and
+                regression testing, debugging, and application performance optimization.</span>
             </div>
           </div>
         </div>
@@ -415,6 +595,35 @@
       <div class="timeline">
 
         <!-- Job 1 -->
+        <div class="timeline-item">
+          <div class="timeline-marker">
+            <i data-lucide="code-2"></i>
+          </div>
+          <div class="timeline-content">
+            <div class="job-meta">
+              <span class="job-date">October 2026 – Present</span>
+            </div>
+            <h3 class="job-title">Full-Stack Developer</h3>
+            <h4 class="company-name">Bilvaleaf</h4>
+            <ul class="job-duties">
+              <li>Developed and maintained full-stack web applications using Next.js, React.js, TypeScript, Tailwind
+                CSS,
+                MySQL, and Sequelize ORM.</li>
+              <li>Worked on multiple real-world projects, including Dial Garage, Template Frame, Kohinoor, and Dhankhar
+                Dragons.</li>
+              <li>Designed and developed comprehensive admin dashboards, REST APIs, database architectures, and
+                role-based authentication systems.</li>
+              <li>Implemented third-party API integrations, Redis caching, session management, and dynamic content
+                management features.</li>
+              <li>Performed software testing, debugging, performance optimization, and responsive UI development to
+                improve application reliability and user experience.</li>
+              <li>Collaborated with cross-functional teams to translate business requirements into scalable and
+                functional software solutions.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Job 2 -->
         <div class="timeline-item">
           <div class="timeline-marker">
             <i data-lucide="building-2"></i>
@@ -1080,9 +1289,13 @@
   </div>
 
   <!-- Application Scripts -->
+  <script src="js/spaceBackground.js"></script>
   <script src="js/soundEngine.js"></script>
-  <script src="js/mario3d.js"></script>
-  <script src="js/portfolio.js?v=20260925_11"></script>
+  <script src="js/mario3d.js?v=20261213"></script>
+  <script src="js/starGame3d.js"></script>
+  <script src="js/akashRunner.js"></script>
+  <script src="js/neonSnake.js"></script>
+  <script src="js/portfolio.js?v=20261213"></script>
 </body>
 
 </html>

@@ -68,11 +68,8 @@ class Mario3DEngine {
       powerPreference: "high-performance"
     });
     this.renderer.setSize(this.width, this.height);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.isMobile ? 1.25 : 2));
-    this.renderer.shadowMap.enabled = !this.isMobile;
-    if (!this.isMobile) {
-      this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    }
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.isMobile ? 1.15 : 1.5));
+    this.renderer.shadowMap.enabled = false;
 
     // 2. Volumetric Lighting Setup
     this.setupLighting();
@@ -483,16 +480,16 @@ class Mario3DEngine {
     // Responsive 3D Camera & Mario Trajectories
     // Keep Mario in deep Z and outer margins to avoid occluding text content
     if (this.isMobile) {
-      tl.to(this.targetCamPos, { x: 0, y: -0.6, z: 10.8, duration: 1 })
-        .to(this.marioTargetPos, { x: 0, y: 1.2, z: -3.5, duration: 1 }, 0)
-        .to(this.targetCamPos, { x: 0, y: -1.2, z: 11.0, duration: 1 })
-        .to(this.marioTargetPos, { x: 0, y: 1.0, z: -3.8, duration: 1 }, 1)
-        .to(this.targetCamPos, { x: 0, y: -1.8, z: 11.2, duration: 1 })
-        .to(this.marioTargetPos, { x: 0, y: 0.8, z: -4.0, duration: 1 }, 2)
-        .to(this.targetCamPos, { x: 0, y: -2.2, z: 10.8, duration: 1 })
-        .to(this.marioTargetPos, { x: 0, y: 1.0, z: -3.6, duration: 1 }, 3)
-        .to(this.targetCamPos, { x: 0, y: -0.5, z: 10.2, duration: 1 })
-        .to(this.marioTargetPos, { x: 0, y: 0.8, z: -3.2, duration: 1 }, 4);
+      tl.to(this.targetCamPos, { x: 0.35, y: -0.4, z: 10.2, duration: 1 })
+        .to(this.marioTargetPos, { x: -1.15, y: 1.55, z: -2.4, duration: 1 }, 0)
+        .to(this.targetCamPos, { x: -0.35, y: -0.9, z: 10.5, duration: 1 })
+        .to(this.marioTargetPos, { x: 1.15, y: 0.65, z: -2.7, duration: 1 }, 1)
+        .to(this.targetCamPos, { x: 0.25, y: -1.3, z: 10.6, duration: 1 })
+        .to(this.marioTargetPos, { x: -1.05, y: 1.35, z: -2.9, duration: 1 }, 2)
+        .to(this.targetCamPos, { x: -0.25, y: -1.6, z: 10.2, duration: 1 })
+        .to(this.marioTargetPos, { x: 1.05, y: 0.45, z: -2.5, duration: 1 }, 3)
+        .to(this.targetCamPos, { x: 0, y: -0.4, z: 9.8, duration: 1 })
+        .to(this.marioTargetPos, { x: 0, y: 1.25, z: -2.2, duration: 1 }, 4);
     } else {
       // Desktop Cinematic Trajectory (Pushed to margins & deeper Z to protect content legibility)
       tl.to(this.targetCamPos, { x: 0.6, y: -0.6, z: 8.8, duration: 1 })
@@ -555,11 +552,11 @@ class Mario3DEngine {
     this.mouse.x = ((event.clientX - rect.left) / this.width) * 2 - 1;
     this.mouse.y = -((event.clientY - rect.top) / this.height) * 2 + 1;
 
-    // Smooth head look rotation & mouse parallax
-    this.targetRotation.x = this.mouse.y * 0.45;
-    this.targetRotation.y = this.mouse.x * 0.65;
-    this.parallaxOffset.x = this.mouse.x * 0.5;
-    this.parallaxOffset.y = this.mouse.y * 0.3;
+    // Smooth head look rotation & cursor follow (negate Y so cursor up = look up)
+    this.targetRotation.x = -this.mouse.y * 0.48;
+    this.targetRotation.y = this.mouse.x * 0.72;
+    this.parallaxOffset.x = this.mouse.x * 0.65;
+    this.parallaxOffset.y = this.mouse.y * 0.45;
 
     // Vertex drag solver
     if (this.isDragging && this.draggedVertexIndices.length > 0) {
@@ -607,7 +604,49 @@ class Mario3DEngine {
       this.currentVelocities[i] = 0;
     }
     posAttr.needsUpdate = true;
+    this.faceMesh.geometry.computeVertexNormals();
+    this.isDragging = false;
+    this.mouse.set(0, 0);
+    this.targetRotation.set(0, 0);
+    this.currentRotation.set(0, 0);
+    this.parallaxOffset.set(0, 0);
+    this.headMeshGroup.rotation.set(0, 0, 0);
+    this.headMeshGroup.scale.set(1.22, 0.82, 1.22);
     if (window.soundEngine) window.soundEngine.playBoing(1.5);
+  }
+
+  boingExpression() {
+    const posAttr = this.faceMesh.geometry.attributes.position;
+    const pullDir = new THREE.Vector3(
+      (Math.random() - 0.5) * 1.4,
+      (Math.random() - 0.5) * 1.2,
+      0.85 + Math.random() * 0.5
+    );
+    const center = new THREE.Vector3(
+      (Math.random() - 0.5) * 1.2,
+      (Math.random() - 0.5) * 0.9,
+      1.3
+    );
+
+    for (let i = 0; i < this.vertexCount; i++) {
+      const idx3 = i * 3;
+      const vx = this.initialPositions[idx3];
+      const vy = this.initialPositions[idx3 + 1];
+      const vz = this.initialPositions[idx3 + 2];
+      const dist = Math.hypot(vx - center.x, vy - center.y, vz - center.z);
+      if (dist < 1.25) {
+        const w = Math.pow(1 - dist / 1.25, 1.6);
+        posAttr.array[idx3] = vx + pullDir.x * w;
+        posAttr.array[idx3 + 1] = vy + pullDir.y * w;
+        posAttr.array[idx3 + 2] = vz + pullDir.z * w;
+      }
+    }
+    posAttr.needsUpdate = true;
+    this.faceMesh.geometry.computeVertexNormals();
+    this.targetRotation.x = (Math.random() - 0.5) * 0.7;
+    this.targetRotation.y = (Math.random() - 0.5) * 1.0;
+    this.headMeshGroup.scale.set(1.12, 0.88, 1.12);
+    if (window.soundEngine) window.soundEngine.playBoing(1.8);
   }
 
   /* ------------------------------------------------------------------------
@@ -622,18 +661,27 @@ class Mario3DEngine {
     this.currentCamPos.z += (this.targetCamPos.z - this.currentCamPos.z) * 0.05;
     this.camera.position.copy(this.currentCamPos);
 
-    // 2. Lerp Mario Position
-    this.marioCurrentPos.x += (this.marioTargetPos.x - this.marioCurrentPos.x) * 0.06;
-    this.marioCurrentPos.y += (this.marioTargetPos.y - this.marioCurrentPos.y) * 0.06;
-    this.marioCurrentPos.z += (this.marioTargetPos.z - this.marioCurrentPos.z) * 0.06;
+    // 2. Lerp Mario Position (follow cursor subtly too)
+    const cursorShiftX = this.parallaxOffset.x * 0.75;
+    const cursorShiftY = this.parallaxOffset.y * 0.65;
+    this.marioCurrentPos.x += (this.marioTargetPos.x + cursorShiftX - this.marioCurrentPos.x) * 0.08;
+    this.marioCurrentPos.y += (this.marioTargetPos.y + cursorShiftY - this.marioCurrentPos.y) * 0.08;
+    this.marioCurrentPos.z += (this.marioTargetPos.z - this.marioCurrentPos.z) * 0.08;
     this.marioGroup.position.copy(this.marioCurrentPos);
 
-    // 3. Head & Eye Tracking
-    this.currentRotation.x += (this.targetRotation.x - this.currentRotation.x) * 0.08;
-    this.currentRotation.y += (this.targetRotation.y - this.currentRotation.y) * 0.08;
+    // 3. Head & Eye Tracking (with subtle alive sway on mobile)
+    const nowSec = performance.now() * 0.001;
+    const idleX = this.isMobile && !this.isDragging ? Math.sin(nowSec * 1.4) * 0.14 : 0;
+    const idleY = this.isMobile && !this.isDragging ? Math.cos(nowSec * 1.1) * 0.24 : 0;
+    this.currentRotation.x += (this.targetRotation.x + idleX - this.currentRotation.x) * 0.08;
+    this.currentRotation.y += (this.targetRotation.y + idleY - this.currentRotation.y) * 0.08;
 
     this.headMeshGroup.rotation.x = this.currentRotation.x;
     this.headMeshGroup.rotation.y = this.currentRotation.y;
+    this.headMeshGroup.scale.lerp(new THREE.Vector3(1, 1, 1), 0.14);
+    if (this.isMobile) {
+      this.marioGroup.position.y += Math.sin(nowSec * 2.0) * 0.12;
+    }
 
     const pupilOffsetX = Math.max(-0.08, Math.min(0.08, this.mouse.x * 0.1));
     const pupilOffsetY = Math.max(-0.08, Math.min(0.08, this.mouse.y * 0.1));
@@ -723,7 +771,7 @@ class Mario3DEngine {
       this.camera.aspect = this.width / this.height;
       this.camera.updateProjectionMatrix();
       this.renderer.setSize(this.width, this.height);
-      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.isMobile ? 1.25 : 2));
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.isMobile ? 1.15 : 1.5));
 
       const targetX = this.isMobile ? 0 : 2.0;
       const targetY = this.isMobile ? 1.4 : 0.1;
@@ -735,7 +783,23 @@ class Mario3DEngine {
 
     this.canvas.addEventListener('pointerdown', (e) => this.onPointerDown(e));
     window.addEventListener('pointermove', (e) => this.onPointerMove(e));
+    window.addEventListener('mousemove', (e) => this.onPointerMove(e));
+    window.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches && e.touches.length > 0) this.onPointerMove(e.touches[0]);
+      },
+      { passive: true }
+    );
+    window.addEventListener(
+      'touchmove',
+      (e) => {
+        if (e.touches && e.touches.length > 0) this.onPointerMove(e.touches[0]);
+      },
+      { passive: true }
+    );
     window.addEventListener('pointerup', () => this.onPointerUp());
+    window.addEventListener('touchend', () => this.onPointerUp());
   }
 }
 

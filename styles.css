@@ -208,7 +208,7 @@ button {
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: 18px;
 }
 
 .nav-links a {
@@ -220,7 +220,16 @@ button {
   color: var(--text-muted);
   position: relative;
   padding: 6px 0;
+  white-space: nowrap;
   transition: var(--transition-fast);
+}
+
+.nav-links a.nav-cta {
+  padding: 9px 18px;
+  border-radius: var(--radius-full);
+  color: #fff;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .nav-links a i {
@@ -260,6 +269,7 @@ button {
   display: flex;
   align-items: center;
   padding-top: 100px;
+  padding-bottom: 48px;
   overflow: hidden;
 }
 
@@ -445,7 +455,7 @@ button {
 }
 
 .hero-text-block {
-  max-width: 580px;
+  max-width: 560px;
   width: 100%;
   margin-left: 0;
   margin-right: auto;
@@ -454,10 +464,11 @@ button {
   background: var(--bg-card);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  padding: 36px;
+  padding: 28px 32px;
   border-radius: var(--radius-lg);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  box-sizing: border-box;
 }
 
 .n64-banner {
@@ -507,15 +518,16 @@ button {
 
 .hero-description {
   font-size: var(--text-base);
+  line-height: 1.6;
   color: var(--text-muted);
-  margin-bottom: 28px;
+  margin-bottom: 22px;
 }
 
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
-  margin-bottom: 32px;
+  gap: 12px;
+  margin-bottom: 24px;
 }
 
 /* Unified Button Design System (5 standardized variants) */
@@ -532,6 +544,11 @@ button {
   cursor: pointer;
   text-decoration: none;
   transition: var(--transition-fast);
+}
+
+.btn {
+  padding: 11px 20px;
+  white-space: nowrap;
 }
 
 .btn:focus-visible, .n64-pill-btn:focus-visible, .hud-btn:focus-visible, .filter-btn:focus-visible {
@@ -618,22 +635,45 @@ button {
 
 .hero-stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+  grid-template-columns: 1fr 1fr 1.45fr;
+  gap: 12px;
+  align-items: stretch;
   border-top: 1px solid var(--border-light);
-  padding-top: 20px;
+  padding-top: 18px;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  transition: var(--transition-fast);
+}
+
+.stat-card:hover {
+  border-color: rgba(0, 153, 255, 0.45);
+  background: rgba(0, 153, 255, 0.08);
+  transform: translateY(-2px);
 }
 
 .stat-num {
   display: block;
   font-family: var(--font-heading);
-  font-size: var(--text-lg);
+  font-size: clamp(1rem, 1.3vw, var(--text-lg));
+  line-height: 1.25;
+  margin-bottom: 4px;
   font-weight: 800;
   color: var(--text-main);
 }
 
 .stat-label {
+  display: block;
   font-size: var(--text-sm);
+  line-height: 1.35;
   color: var(--text-dim);
 }
 
@@ -1801,14 +1841,15 @@ svg.icon-svg {
     top: auto;
     left: auto;
     transform: none;
+    animation: none;
     margin: 8px auto 14px auto;
-    width: calc(100% - 32px);
-    max-width: 360px;
+    width: calc(100% - 28px);
+    max-width: 380px;
     padding: 8px 14px;
     font-size: var(--text-xs);
     text-align: center;
     justify-content: center;
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-lg);
     z-index: 2;
     box-sizing: border-box;
   }
@@ -1911,14 +1952,14 @@ svg.icon-svg {
     font-size: var(--text-xs);
   }
 
-  /* 3D Mario Controls HUD: Clean card below hero */
+  /* 3D Mario Controls HUD: Clean card below Mario's face */
   .mario-controls-hud {
     position: relative;
     bottom: auto;
     right: auto;
-    width: 100%;
+    width: calc(100% - 28px);
     max-width: 100%;
-    margin: 16px 0 0 0;
+    margin: 200px auto 14px auto;
     padding: 14px 12px;
     border-radius: var(--radius-md);
     z-index: 3;
@@ -2119,16 +2160,79 @@ svg.icon-svg {
   }
 }
 
-/* Extra small devices (under 480px) */
+/* Extra small devices (under 480px, e.g. 420x904) */
 @media (max-width: 480px) {
+  html, body {
+    overflow-x: hidden;
+    max-width: 100%;
+  }
+  .container {
+    padding: 0 14px;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .hero-text-block {
+    padding: 20px 14px;
+    max-width: 100%;
+    overflow: hidden;
+  }
   .hero-title {
     font-size: var(--text-2xl);
+    overflow-wrap: break-word;
   }
   .hero-actions {
     grid-template-columns: 1fr;
   }
+  .hero-actions .btn {
+    width: 100%;
+    box-sizing: border-box;
+    white-space: normal;
+  }
+  .hero-stats {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .stat-card:last-child {
+    grid-column: span 1;
+  }
+  .stat-card {
+    padding: 10px 12px;
+    min-width: 0;
+  }
+  .stat-num {
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+  }
   .hud-buttons {
     grid-template-columns: repeat(2, 1fr);
+  }
+  .nav-links.mobile-open {
+    top: 66px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+  .arcade-control-group,
+  .arcade-select {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .star-game-hud {
+    gap: 8px;
+  }
+  .hud-stat {
+    padding: 8px 6px;
+    min-width: 0;
+  }
+  .hud-stat-value {
+    font-size: 1.15rem;
+  }
+  .projects-grid,
+  .skills-grid,
+  .about-grid,
+  .contact-grid {
+    grid-template-columns: 1fr !important;
   }
 }
 
@@ -2293,21 +2397,75 @@ body.forced-phone-mode .mario-controls-hud {
   border-radius: var(--radius-full);
 }
 
-/* Mobile Nav Drawer */
+/* Mobile & Hamburger Nav Dropdown */
 .nav-links.mobile-open {
   display: flex !important;
   flex-direction: column;
+  align-items: stretch;
   position: fixed;
-  top: 70px;
-  left: 0;
-  width: 100%;
-  background: rgba(10, 13, 20, 0.96);
+  top: 72px;
+  right: 20px;
+  left: auto;
+  width: min(300px, calc(100vw - 32px));
+  background: rgba(10, 14, 24, 0.94);
   backdrop-filter: blur(24px);
-  border-bottom: 1px solid var(--border-accent);
-  padding: 30px 24px;
-  gap: 20px;
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(0, 153, 255, 0.35);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 24px rgba(0, 153, 255, 0.14);
+  padding: 12px;
+  gap: 6px;
   z-index: 999;
-  animation: slideDown 0.3s ease-out forwards;
+  animation: slideDown 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.nav-links.mobile-open a {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: var(--radius-md);
+  justify-content: flex-start;
+  gap: 12px;
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--text-main);
+  border: 1px solid transparent;
+  box-sizing: border-box;
+  transition: var(--transition-fast);
+}
+
+.nav-links.mobile-open a:hover {
+  background: rgba(0, 153, 255, 0.14);
+  border-color: rgba(0, 153, 255, 0.3);
+  color: var(--mario-yellow);
+  transform: translateX(4px);
+}
+
+.nav-links.mobile-open a i,
+.nav-links.mobile-open a svg {
+  color: var(--mario-blue);
+  transition: var(--transition-fast);
+}
+
+.nav-links.mobile-open a:hover i,
+.nav-links.mobile-open a:hover svg {
+  color: var(--mario-yellow);
+}
+
+.nav-links.mobile-open a.nav-cta {
+  margin-top: 6px;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  padding: 12px 16px;
+  color: #fff;
+}
+
+.nav-links.mobile-open a.nav-cta i {
+  color: #fff;
+}
+
+.nav-links.mobile-open a.nav-cta:hover {
+  transform: translateY(-2px);
+  border-color: transparent;
 }
 
 @keyframes slideDown {
@@ -2315,3 +2473,269 @@ body.forced-phone-mode .mario-controls-hud {
   to { opacity: 1; transform: translateY(0); }
 }
 
+
+/* 3D Star Collector Mini-Game */
+.star-game-card {
+  max-width: 920px;
+  margin: 0 auto;
+  background: var(--bg-card);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(0, 153, 255, 0.25);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+
+.star-game-hud {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.hud-stat {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  text-align: center;
+}
+
+.hud-stat-label {
+  display: block;
+  font-family: var(--font-retro);
+  font-size: 10px;
+  letter-spacing: 0.8px;
+  color: var(--text-dim);
+  margin-bottom: 4px;
+}
+
+.hud-stat-value {
+  font-family: var(--font-heading);
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  color: var(--mario-yellow);
+}
+
+.hud-stat-value.low-time {
+  color: var(--mario-red);
+  animation: pulseTime 0.6s infinite alternate;
+}
+
+@keyframes pulseTime {
+  from { opacity: 1; }
+  to { opacity: 0.5; }
+}
+
+.star-game-canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 420px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: radial-gradient(circle at center, #0e1628 0%, #05080f 100%);
+  border: 1px solid rgba(251, 208, 0, 0.25);
+}
+
+#star-game-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.star-game-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 8, 15, 0.72);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 4;
+  transition: opacity 0.25s ease;
+}
+
+.star-game-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.overlay-box {
+  max-width: 420px;
+  text-align: center;
+  background: rgba(12, 17, 29, 0.92);
+  border: 1px solid rgba(251, 208, 0, 0.35);
+  border-radius: var(--radius-lg);
+  padding: 28px 24px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6);
+}
+
+.overlay-box h3 {
+  font-family: var(--font-heading);
+  font-size: var(--text-2xl);
+  margin: 14px 0 8px;
+}
+
+.overlay-box p {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  margin-bottom: 18px;
+}
+
+.star-game-touch-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.game-dpad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.game-dpad-mid {
+  display: flex;
+  gap: 6px;
+}
+
+.game-pad-btn {
+  width: 48px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-main);
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+  transition: var(--transition-fast);
+}
+
+.game-pad-btn:hover,
+.game-pad-btn.active {
+  background: rgba(0, 153, 255, 0.3);
+  border-color: var(--mario-blue);
+  transform: scale(0.96);
+}
+
+.game-jump-btn {
+  width: auto;
+  padding: 0 24px;
+  height: 48px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, var(--mario-red), #cc1100);
+  border-color: transparent;
+  font-family: var(--font-retro);
+  font-size: 12px;
+}
+
+@media (max-width: 768px) {
+  .star-game-canvas-wrap {
+    height: 300px;
+  }
+  .star-game-card {
+    padding: 14px;
+  }
+}
+
+/* Super Akash Runner */
+.runner-canvas-wrap {
+  height: 340px;
+  cursor: pointer;
+}
+
+.runner-footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.runner-tip {
+  font-size: var(--text-sm);
+  color: var(--text-dim);
+}
+
+@media (max-width: 768px) {
+  .runner-canvas-wrap {
+    height: 260px;
+  }
+}
+
+/* Arcade Game Selector Dropdown */
+.arcade-selector-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-light);
+  flex-wrap: wrap;
+}
+
+.arcade-select-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: var(--text-base);
+  color: var(--text-main);
+}
+
+.arcade-select-label i {
+  width: 18px;
+  height: 18px;
+  color: var(--mario-yellow);
+}
+
+.arcade-select {
+  background: rgba(10, 15, 28, 0.9);
+  color: var(--text-main);
+  border: 1px solid rgba(0, 153, 255, 0.45);
+  border-radius: var(--radius-full);
+  padding: 9px 18px;
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  transition: var(--transition-fast);
+}
+
+.arcade-select:hover,
+.arcade-select:focus {
+  border-color: var(--mario-yellow);
+  box-shadow: 0 0 12px var(--mario-yellow-glow);
+}
+
+.arcade-game-panel.hidden {
+  display: none;
+}
+
+.arcade-control-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Ambient Space Background Canvas */
+#space-bg-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+}
