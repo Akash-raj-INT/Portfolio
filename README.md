@@ -1,6 +1,6 @@
 # 🎮 Akash Raj — 3D Interactive Portfolio
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://portfolio-gru1rmugn-akash-rajs-projects-d00afc42.vercel.app/)
+[![Live Demo]([https://img.shields.io/badge/Live_Demo-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://portfolio-gru1rmugn-akash-rajs-projects-d00afc42.vercel.app/](https://portfolio-alpha-woad-96.vercel.app/))
 
 > 🌐 **Live Website**: [https://portfolio-gru1rmugn-akash-rajs-projects-d00afc42.vercel.app/](https://portfolio-gru1rmugn-akash-rajs-projects-d00afc42.vercel.app/)
 
